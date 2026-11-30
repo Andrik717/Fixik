@@ -155,7 +155,7 @@ fn default_dir(name: &str) -> Result<PathBuf> {
         .or_else(|| std::env::var_os("XDG_CACHE_HOME"))
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
-        .context("cannot determine a user directory; set VICTORY_CACHE_DIR and VICTORY_DATA_DIR")?;
+        .context("cannot determine a user directory; set FIXIK_CACHE_DIR and FIXIK_DATA_DIR")?;
     let new_root = base.join("Fixik");
     let old_root = base.join("victory");
     let old = old_root.join(name);
