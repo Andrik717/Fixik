@@ -12,7 +12,7 @@
 //    "Restart the game" and "Quit the game";
 //  - makes a desktop shortcut on the first start.
 //
-// It only starts victory.exe (beside it) with environment switches; nothing of the title is in
+// It starts Fixik.exe (beside it; old victory.exe releases are still accepted) with environment switches; nothing of the title is in
 // it. Settings: %LOCALAPPDATA%\fixik\launcher.ini. Logs: %LOCALAPPDATA%\fixik\logs.
 //
 // Built by scripts\build-launcher.ps1 with the C# compiler of the .NET Framework that every
@@ -172,7 +172,7 @@ namespace Fixik
     // in its page file); past the limit allocations fail and the title stops ("Failed to allocate ...").
     // A page file whose size Windows manages grows as needed: no warning then.
     // Windows 10's own Direct3D 12 refuses the root signatures every translated shader uses (descriptor
-    // heaps indexed directly); victory.exe then loads Microsoft's newer runtime (the D3D12 Agility SDK)
+    // heaps indexed directly); Fixik.exe then loads Microsoft's newer runtime (the D3D12 Agility SDK)
     // from a D3D12 folder beside it (apps\victory\src\agility.rs). `victory get-d3d12` fetches it.
     static class D3d12Check
     {
@@ -1879,7 +1879,7 @@ namespace Fixik
                 };
                 p.OutputDataReceived += on;
                 p.ErrorDataReceived += on;
-                lock (gate) { w.WriteLine("> victory.exe " + arguments); }
+                lock (gate) { w.WriteLine("> Fixik runtime " + arguments); }
                 p.Start();
                 tool = p;
                 p.BeginOutputReadLine(); p.BeginErrorReadLine();
