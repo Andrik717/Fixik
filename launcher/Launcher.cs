@@ -637,7 +637,9 @@ namespace Fixik
             string profile = s.Get("profile", "1");
             if (profile == "2" || profile == "3" || profile == "4")
             {
-                env["FIXIK_DATA_DIR"] = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fixik", "data-profile" + profile);
+                string newData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Fixik", "data-profile" + profile);
+                string legacyData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "victory", profile == 1 ? "data" : "data-profile" + profile);
+                env["FIXIK_DATA_DIR"] = Directory.Exists(legacyData) && !Directory.Exists(newData) ? legacyData : newData;
                 env["VICTORY_GAMERTAG"] = "Player " + profile;
             }
             if (s.Get("log", "full") == "warn") env["VICTORY_LOG"] = "warn";
