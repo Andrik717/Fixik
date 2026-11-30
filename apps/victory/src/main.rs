@@ -316,7 +316,7 @@ pub(crate) fn default_paths(paths: Vec<PathBuf>) -> Result<Vec<PathBuf>> {
     let all: Vec<PathBuf> = cfg.game_dir.into_iter().chain(cfg.test_titles).collect();
     anyhow::ensure!(
         !all.is_empty(),
-        "no paths given and none configured (see victory.example.toml)"
+        "no paths given and none configured (see fixik.example.toml)"
     );
     Ok(all)
 }
@@ -331,7 +331,11 @@ fn load_mods() {
         fn LoadLibraryW(name: *const u16) -> *mut core::ffi::c_void;
     }
     let Some(dir) = std::env::var_os("LOCALAPPDATA")
-        .map(|d| std::path::PathBuf::from(d).join("victory").join("mods"))
+        .map(|d| {
+            let new = std::path::PathBuf::from(d).join("Fixik").join("mods");
+            let legacy = std::path::PathBuf::from(d).join("victory").join("mods");
+            if new.exists() { new } else { legacy }
+        })
     else {
         return;
     };
