@@ -11,8 +11,39 @@ $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $csc)) { throw "No $csc (the .NET Framework 4 compiler)." }
 $out = Join-Path $repo 'target\launcher'
 New-Item -ItemType Directory -Force $out | Out-Null
+$iconPath = Join-Path $out 'Fixik.ico'
+Add-Type -AssemblyName System.Drawing
+$bitmap = New-Object System.Drawing.Bitmap 64, 64
+$graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+$graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+$graphics.Clear([System.Drawing.Color]::Transparent)
+$round = New-Object System.Drawing.Drawing2D.GraphicsPath
+$round.AddArc(4, 4, 56, 56, 180, 90)
+$round.AddArc(4, 4, 56, 56, 270, 90)
+$round.AddArc(4, 4, 56, 56, 0, 90)
+$round.AddArc(4, 4, 56, 56, 90, 90)
+$round.CloseFigure()
+$back = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 18, 27, 44))
+$graphics.FillPath($back, $round)
+$white = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 235, 244, 255))
+$cyan = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 49, 220, 199))
+# Geometric F mark: bold, legible at small sizes, with a turquoise accent.
+$graphics.FillRectangle($white, 15, 15, 9, 36)
+$graphics.FillRectangle($white, 15, 15, 34, 9)
+$graphics.FillRectangle($white, 15, 29, 26, 8)
+$graphics.FillPolygon($cyan, @([System.Drawing.Point]::new(39, 38), [System.Drawing.Point]::new(50, 38), [System.Drawing.Point]::new(39, 51)))
+$hIcon = $bitmap.GetHicon()
+$icon = [System.Drawing.Icon]::FromHandle($hIcon)
+$icon.Save($iconPath)
+$icon.Dispose()
+$graphics.Dispose()
+$bitmap.Dispose()
+$back.Dispose()
+$white.Dispose()
+$cyan.Dispose()
+$round.Dispose()
 $exe = Join-Path $out 'Fixik.exe'
-& $csc -nologo -target:winexe -platform:x64 -optimize+ "-out:$exe" -r:System.dll -r:System.Drawing.dll -r:System.Windows.Forms.dll (Join-Path $repo 'launcher\Launcher.cs')
+& $csc -nologo -target:winexe -platform:x64 -optimize+ "-win32icon:$iconPath" "-out:$exe" -r:System.dll -r:System.Drawing.dll -r:System.Windows.Forms.dll (Join-Path $repo 'launcher\Launcher.cs')
 if ($LASTEXITCODE -ne 0) { throw 'the launcher did not compile' }
 "built $exe"
 if ($Package) {
