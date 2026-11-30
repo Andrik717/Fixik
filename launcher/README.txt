@@ -76,7 +76,7 @@ Further switches One NAME=value a line; see the repository's README.
 
 Where things are
 ----------------
-Settings   %LOCALAPPDATA%\Fixik\launcher.ini
+Settings   %LOCALAPPDATA%\Fixik\launcher.ini (legacy settings are read if no new settings file exists)
 Logs       %LOCALAPPDATA%\Fixik\logs   (attach the newest to a bug report)
 Caches     %LOCALAPPDATA%\victory\cache   (shaders and pipelines; safe to delete)
 Saves      %LOCALAPPDATA%\victory\data
