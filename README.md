@@ -2,47 +2,70 @@
 
 **Fixik — experimental Windows compatibility and graphics-performance project.**
 
-Fixik is an independent development sandbox focused on improving compatibility, frame pacing, texture streaming, memory management, and graphics performance for a Windows game runtime. The project is currently based on the open-source VIctory/FoxHound codebase and is being actively modified and tested.
-
-> **Use only files and software you are legally entitled to use.** Fixik does not distribute game data, copyrighted assets, proprietary SDKs, or original game executables. Fixik is an unofficial project and is not affiliated with or endorsed by any game publisher, Microsoft/Xbox, NVIDIA, AMD, or the upstream authors.
+Fixik is an independent fork and development project focused on compatibility, frame pacing, texture streaming, memory management, and graphics performance for a Windows runtime.
 
 ## Project goals
 
-- Improve stability and reduce hangs, rendering errors, and device-loss issues.
+- Improve stability and reduce hangs, rendering errors, and device-loss problems.
 - Investigate CPU-side bottlenecks, frame-time spikes, and stuttering.
 - Improve texture loading, streaming, and memory-pressure handling.
 - Reduce unnecessary copies and GPU/CPU synchronization where safe.
-- Make testing reproducible through automated CI checks.
-- Document changes, known issues, and results instead of relying on guesses.
+- Make tests repeatable and report measured results honestly.
 
 ## Current status
 
-This is a work in progress. The repository is a development snapshot, not a finished consumer release. Automated CI checks are being added; successful CI does not replace testing on real hardware. Performance improvements must be measured and verified before being described as achieved.
+Fixik is experimental and not a finished consumer release. The source currently contains the upstream runtime and a Fixik-branded Windows launcher. The code is being audited and modified. No performance gains are claimed for Fixik until measured on a reproducible test and hardware.
 
-## Development and verification
+## Build on Windows
 
-The project uses Rust and targets Windows. CI runs workspace checks and tests on Windows, including Clippy with the default and all-feature configurations.
+Requirements:
+- Windows 10/11 64-bit.
+- Rust toolchain from `rust-toolchain.toml`.
+- Visual Studio Build Tools with C++ workload.
+- PowerShell.
 
-Check the **Actions** tab for the current verification status. Keep test results and hardware-specific measurements documented with the relevant changes.
+From the repository root:
 
-## Experimental changes
+```powershell
+cargo build --release --locked -p victory
+.\scripts\build-launcher.ps1
+```
 
-Changes in this repository are independent experiments. They may be unstable, incomplete, or unsuitable for everyday use. Back up files and configuration before testing. Do not use unofficial builds that bundle game files or unknown DLLs.
+The launcher output is `target\launcher\Fixik.exe`. The runtime executable is still named `victory.exe` internally at this stage; this is a technical name from the inherited codebase and will be modernized in a later, separately tested change.
 
-## Upstream and licensing
+For a packaged release folder and ZIP:
 
-Fixik is derived from the [VIctory](https://github.com/Marvisak/VIctory) project and incorporates code from the [FoxHound](https://github.com/readmet3xt-lab/foxhound) fork. The upstream code is distributed under **GPL-3.0-or-later**. This repository retains the applicable license and copyright notices; see [LICENSE](LICENSE) and notices in source files. Modifications and redistribution must comply with those terms.
+```powershell
+.\scripts\build-launcher.ps1 -Package
+```
 
-Fixik is an independent experimental fork. The name, documentation, goals, and future changes here are maintained separately, while required upstream attribution and licensing information remain intact.
+The package is created in `target\fixik-windows-x64` and contains the Fixik launcher, runtime, README, and license. No game files or proprietary SDKs are bundled.
 
-## Contributing / reporting issues
+To run the runtime with the Fixik preset:
 
-When reporting a problem, include:
-- Windows version and hardware (CPU, GPU, RAM).
-- Reproduction steps and whether the issue occurs consistently.
-- Logs, crash details, or screenshots when available.
-- Whether the issue is present in upstream or only in this experimental branch, if you have compared.
+```powershell
+.\scripts\play-fixik.ps1 -Exe 'D:\Path\To\Your\Own\Game.exe'
+```
 
-## Disclaimer
+The script uses experimental settings; modify or disable individual `VICTORY_*` environment switches via `-More` when troubleshooting. Do not run as administrator unless a specific documented requirement demands it.
 
-This project is provided without warranty. Use at your own risk. No game files or proprietary assets are included or supplied by this repository.
+## Verification
+
+GitHub Actions runs on Windows and checks:
+- Clippy for workspace targets.
+- Clippy with all features enabled.
+- Workspace tests.
+
+CI passing is necessary, but it does not prove that the application runs correctly on every GPU. Hardware testing and reproducible performance logs are required.
+
+## Experiments and reporting
+
+Every change should explain its purpose, failure mode it addresses, and how it was verified. For performance work, report comparable frame-time data (not just average FPS), hardware, settings, scene, and test duration. Separate code correctness from visual and performance verification.
+
+## Legal, upstream and notices
+
+Fixik derives from the [VIctory](https://github.com/Marvisak/VIctory) project and incorporates work from the [FoxHound](https://github.com/readmet3xt-lab/foxhound) fork. The inherited source is distributed under **GPL-3.0-or-later**. Required copyright, license, and attribution notices are retained in the source and [LICENSE](LICENSE). Modifications and redistribution must comply with those terms.
+
+Fixik is an independent project. It is not affiliated with or endorsed by the upstream authors, any game publisher, Microsoft/Xbox, NVIDIA, or AMD.
+
+**No game files, copyrighted game assets, proprietary SDKs, or original game executables are distributed here.** Use only software and files you are legally entitled to use. Experimental builds are provided without warranty and used at your own risk.
