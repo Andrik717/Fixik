@@ -170,6 +170,22 @@ mod tests {
     use std::ffi::OsString;
 
     #[test]
+    fn new_environment_name_wins_over_legacy() {
+        let env = |k: &str| match k {
+            "FIXIK_GAME_DIR" => Some(OsString::from("new-path")),
+            "VICTORY_GAME_DIR" => Some(OsString::from("old-path")),
+            _ => None,
+        };
+        assert_eq!(env_compat("FIXIK_GAME_DIR", env), Some(OsString::from("new-path")));
+    }
+
+    #[test]
+    fn legacy_environment_name_is_fallback() {
+        let env = |k: &str| (k == "VICTORY_CACHE_DIR").then(|| OsString::from("legacy-cache"));
+        assert_eq!(env_compat("FIXIK_CACHE_DIR", env), Some(OsString::from("legacy-cache")));
+    }
+
+    #[test]
     fn environment_overrides_file() {
         let file = FilePaths {
             game_dir: Some("from-file".into()),
