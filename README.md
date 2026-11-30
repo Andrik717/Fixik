@@ -33,6 +33,8 @@ cargo build --release --locked -p fixik
 
 The launcher output is `target\launcher\Fixik.exe`. The runtime executable is `fixik.exe` (Windows displays it as Fixik). Internal crate namespaces retain their inherited `victory_*` names for now.
 
+For a local configuration file, copy `fixik.example.toml` to `fixik.toml` and edit the paths to your own files. The new `FIXIK_*` path variables take priority; legacy `VICTORY_*` configuration variables and existing cache/data folders remain supported during migration.
+
 For a packaged release folder and ZIP:
 
 ```powershell
@@ -53,6 +55,8 @@ The script uses experimental settings; modify or disable individual `VICTORY_*` 
 
 GitHub Actions runs on Windows and checks:
 - Clippy for workspace targets.
+- Release runtime build.
+- Fixik launcher build.
 - Clippy with all features enabled.
 - Workspace tests.
 
