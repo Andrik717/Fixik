@@ -1,7 +1,7 @@
 //! Where the user's files live.
 //!
 //! Resolution order for each value: environment variable, then the config
-//! file (`VICTORY_CONFIG`, else `./victory.toml`), then the default.
+//! file (`FIXIK_CONFIG`, else `./fixik.toml`), then the default.
 //! See `victory.example.toml` at the repository root.
 
 use std::path::{Path, PathBuf};
@@ -135,7 +135,7 @@ fn env_compat(k: &str, env: impl Fn(&str) -> Option<std::ffi::OsString>) -> Opti
 }
 
 /// The config file explicitly named by the environment, if any. An empty
-/// `VICTORY_CONFIG` means unset, like the other path variables.
+/// `FIXIK_CONFIG` (or legacy `VICTORY_CONFIG`) means unset, like the other path variables.
 fn explicit_config_path(env: impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
     env_compat("FIXIK_CONFIG", env)
         .filter(|v| !v.is_empty())
