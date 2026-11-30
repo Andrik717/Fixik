@@ -253,10 +253,14 @@ impl Worker {
                 }
             }
             value += 1;
-            if let Err(e) = self.copy(&jobs, value) {
-                tracing::warn!(error = %e, "uploads ahead did not run");
-            }
-            finish(jobs);
+            let copied = match self.copy(&jobs, value) {
+                Ok(()) => true,
+                Err(e) => {
+                    tracing::warn!(error = %e, jobs = jobs.len(), "uploads ahead failed; falling back to uploads recorded in frame lists");
+                    false
+                }
+            };
+            finish(jobs, copied);
         }
     }
 
@@ -308,16 +312,32 @@ impl Job {
     }
 }
 
-/// The jobs' copies have run.
-fn finish(jobs: Vec<Arc<Job>>) {
+/// Complete a batch. Failed copies must not be reported as uploaded: restore
+/// the list-upload fallback so the next sampling list can retry the texture.
+fn finish(jobs: Vec<Arc<Job>>, copied: bool) {
     for job in &jobs {
-        job.staging.uploaded.store(true, Relaxed);
-        job.staging.dirty.store(false, Relaxed);
-        job.staging.note_held();
-        job.copy.ahead.store(DONE, Relaxed);
+        if copied {
+            job.staging.uploaded.store(true, Relaxed);
+            job.staging.dirty.store(false, Relaxed);
+            job.staging.note_held();
+            job.copy.ahead.store(DONE, Relaxed);
+        } else {
+            job.staging.uploaded.store(false, Relaxed);
+            job.staging.dirty.store(true, Relaxed);
+            job.copy.ahead.store(LISTED, Relaxed);
+        }
         BYTES.fetch_sub(job.staging.read as u64, Relaxed);
     }
     for job in &jobs {
+        if !copied {
+            // Callbacks release slots waiting on this job; list uploads refill
+            // the texture through the ordinary path.
+            let then = job.then.lock().unwrap_or_else(|e| e.into_inner()).take();
+            for f in then.into_iter().flatten() {
+                f();
+            }
+            continue;
+        }
         let us = job.asked.elapsed().as_micros() as u64;
         let n = STATS[0].fetch_add(1, Relaxed) + 1;
         let bytes = STATS[1].fetch_add(job.staging.read as u64, Relaxed) + job.staging.read as u64;
