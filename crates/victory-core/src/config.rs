@@ -2,7 +2,7 @@
 //!
 //! Resolution order for each value: environment variable, then the config
 //! file (`FIXIK_CONFIG`, else `./fixik.toml`), then the default.
-//! See `victory.example.toml` at the repository root.
+//! See `fixik.example.toml` at the repository root.
 
 use std::path::{Path, PathBuf};
 
@@ -105,7 +105,7 @@ impl Config {
     pub fn require_game_dir(&self) -> Result<&Path> {
         self.game_dir.as_deref().context(
             "no game directory configured: set VICTORY_GAME_DIR or [paths].game_dir in \
-             victory.toml (see victory.example.toml)",
+             fixik.toml (see fixik.example.toml)",
         )
     }
 
