@@ -46,17 +46,18 @@ struct FilePaths {
 impl Config {
     /// Loads configuration from the environment and the config file.
     pub fn load() -> Result<Self> {
-        let explicit = explicit_config_path(|k| std::env::var_os(k));
-        let path = explicit
-            .clone()
-            .unwrap_or_else(|| PathBuf::from("victory.toml"));
+        let explicit = explicit_config_path(|k| env_compat(k, std::env::var_os));
+        let path = explicit.clone().unwrap_or_else(|| {
+            if Path::new("fixik.toml").is_file() { PathBuf::from("fixik.toml") }
+            else { PathBuf::from("victory.toml") }
+        });
         let file = if path.is_file() {
             let text = std::fs::read_to_string(&path)
                 .with_context(|| format!("reading {}", path.display()))?;
             Some((path, text))
         } else if let Some(p) = explicit {
             anyhow::bail!(
-                "VICTORY_CONFIG points at {}, which does not exist",
+                "FIXIK_CONFIG (or legacy VICTORY_CONFIG) points at {}, which does not exist",
                 p.display()
             );
         } else {
@@ -78,21 +79,21 @@ impl Config {
         source: Option<PathBuf>,
         env: impl Fn(&str) -> Option<std::ffi::OsString>,
     ) -> Result<Self> {
-        let env_path = |k: &str| env(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-        let test_titles = match env("VICTORY_TEST_TITLES") {
+        let env_path = |k: &str| env_compat(k, &env).filter(|v| !v.is_empty()).map(PathBuf::from);
+        let test_titles = match env_compat("FIXIK_TEST_TITLES", &env) {
             Some(v) if !v.is_empty() => std::env::split_paths(&v)
                 .filter(|p| !p.as_os_str().is_empty())
                 .collect(),
             _ => file.test_titles,
         };
-        let cache_dir = env_path("VICTORY_CACHE_DIR")
+        let cache_dir = env_path("FIXIK_CACHE_DIR")
             .or(file.cache_dir)
             .map_or_else(|| default_dir("cache"), Ok)?;
-        let data_dir = env_path("VICTORY_DATA_DIR")
+        let data_dir = env_path("FIXIK_DATA_DIR")
             .or(file.data_dir)
             .map_or_else(|| default_dir("data"), Ok)?;
         Ok(Config {
-            game_dir: env_path("VICTORY_GAME_DIR").or(file.game_dir),
+            game_dir: env_path("FIXIK_GAME_DIR").or(file.game_dir),
             cache_dir,
             data_dir,
             test_titles,
@@ -119,10 +120,24 @@ impl Config {
     }
 }
 
+
+/// Read new FIXIK_* settings first, then legacy VICTORY_* variables for compatibility.
+fn env_compat(k: &str, env: impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<std::ffi::OsString> {
+    let legacy = match k {
+        "FIXIK_CONFIG" => "VICTORY_CONFIG",
+        "FIXIK_GAME_DIR" => "VICTORY_GAME_DIR",
+        "FIXIK_CACHE_DIR" => "VICTORY_CACHE_DIR",
+        "FIXIK_DATA_DIR" => "VICTORY_DATA_DIR",
+        "FIXIK_TEST_TITLES" => "VICTORY_TEST_TITLES",
+        _ => "",
+    };
+    env(k).or_else(|| if legacy.is_empty() { None } else { env(legacy) })
+}
+
 /// The config file explicitly named by the environment, if any. An empty
 /// `VICTORY_CONFIG` means unset, like the other path variables.
 fn explicit_config_path(env: impl Fn(&str) -> Option<std::ffi::OsString>) -> Option<PathBuf> {
-    env("VICTORY_CONFIG")
+    env_compat("FIXIK_CONFIG", env)
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
 }
@@ -134,14 +149,19 @@ fn subdir(root: &Path, sub: &str) -> Result<PathBuf> {
     Ok(dir)
 }
 
-/// `%LOCALAPPDATA%/victory/<name>` (elsewhere the XDG or home cache).
+/// `%LOCALAPPDATA%/Fixik/<name>`; reuse legacy Victory folders if already present.
 fn default_dir(name: &str) -> Result<PathBuf> {
     let base = std::env::var_os("LOCALAPPDATA")
         .or_else(|| std::env::var_os("XDG_CACHE_HOME"))
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
         .context("cannot determine a user directory; set VICTORY_CACHE_DIR and VICTORY_DATA_DIR")?;
-    Ok(base.join("victory").join(name))
+    let new_root = base.join("Fixik");
+    let old_root = base.join("victory");
+    let old = old_root.join(name);
+    let new = new_root.join(name);
+    if old.exists() && !new.exists() { return Ok(old); }
+    Ok(new)
 }
 
 #[cfg(test)]
