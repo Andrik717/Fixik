@@ -58,7 +58,7 @@ if ($Package) {
     try { & cargo build --profile dist --locked -p fixik --target-dir (Join-Path $repo 'target\dist'); $built = $LASTEXITCODE }
     finally { Pop-Location; Remove-Item Env:RUSTFLAGS; $ErrorActionPreference = 'Stop' }
     if ($built -ne 0) { throw 'the layer did not build' }
-    $victory = Join-Path $repo 'target\dist\dist\Fixik.exe'
+    $victory = Join-Path $repo 'target\dist\dist\fixik.exe'
     $dir = Join-Path $repo 'target\fixik-windows-x64'
     Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Force $dir | Out-Null
