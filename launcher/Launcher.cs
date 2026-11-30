@@ -499,7 +499,7 @@ namespace Fixik
                 new Opt("build", "Layer build", false, "release",
                     new string[] { "release", "diag" },
                     new string[] { "Release", "Diagnostics (slower; F2 saves the frame)" },
-                    "Diagnostics: for finding faults. Needs victory-diag.exe beside the launcher (built from the source with the diagnostics feature; not in the release). While playing, F2 saves the frame being drawn, with everything needed to look at it later, under %LOCALAPPDATA%\\fixik\\captures (several GB each)."),
+                    "Diagnostics: for finding faults. Needs Fixik-diag.exe beside the launcher (legacy victory-diag.exe is accepted) (built from the source with the diagnostics feature; not in the release). While playing, F2 saves the frame being drawn, with everything needed to look at it later, under %LOCALAPPDATA%\\fixik\\captures (several GB each)."),
                 new Opt("log", "Log", false, "full",
                     new string[] { "full", "warn" },
                     new string[] { "Full (for bug reports)", "Warnings only" },
@@ -547,7 +547,10 @@ namespace Fixik
 
         public static readonly string CaptureDir = Path.Combine(Store.Dir, "captures");
 
-        public static bool DiagThere() { return File.Exists(Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "victory-diag.exe")); }
+        public static bool DiagThere() {
+            string dir = Path.GetDirectoryName(Application.ExecutablePath);
+            return File.Exists(Path.Combine(dir, "Fixik-diag.exe")) || File.Exists(Path.Combine(dir, "victory-diag.exe"));
+        }
 
         public static bool Diag(Store s) { return s.Get("build", "release") == "diag" && DiagThere(); }
 
