@@ -27,11 +27,11 @@ Requirements:
 From the repository root:
 
 ```powershell
-cargo build --release --locked -p victory
+cargo build --release --locked -p fixik
 .\scripts\build-launcher.ps1
 ```
 
-The launcher output is `target\launcher\Fixik.exe`. The runtime executable is still named `victory.exe` internally at this stage; this is a technical name from the inherited codebase and will be modernized in a later, separately tested change.
+The launcher output is `target\launcher\Fixik.exe`. The runtime executable is still named `fixik.exe` internally at this stage; this is a technical name from the inherited codebase and will be modernized in a later, separately tested change.
 
 For a packaged release folder and ZIP:
 
