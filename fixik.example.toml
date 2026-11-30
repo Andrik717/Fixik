@@ -5,14 +5,14 @@
 
 [paths]
 # Your own dump of the title.     env: FIXIK_GAME_DIR
-game_dir = 'D:\victory-data\game'
+game_dir = 'D:\Fixik-data\game'
 
 # Derived data. Default: %LOCALAPPDATA%\Fixik\cache.   env: FIXIK_CACHE_DIR
-# cache_dir = 'D:\victory-data\cache'
+# cache_dir = 'D:\Fixik-data\cache'
 
 # What titles save (persistent local storage), kept apart from the cache.
 # Default: %LOCALAPPDATA%\Fixik\data.   env: FIXIK_DATA_DIR
-# data_dir = 'D:\victory-data\data'
+# data_dir = 'D:\Fixik-data\data'
 
 # Other Xbox Series titles used to test platform-level code.
 # env: FIXIK_TEST_TITLES (separated by ';')
