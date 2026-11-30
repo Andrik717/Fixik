@@ -1481,9 +1481,9 @@ namespace Fixik
             BackColor = Theme.Back;
             AutoScaleMode = AutoScaleMode.None;
             const int w = 600, x = 28;
-            Label head = Theme.Label("Fixik", Theme.Head, Theme.Text);
+            Label head = Theme.Label("FIXIK", Theme.Head, Theme.Text);
             head.Location = new Point(x, 18);
-            Label sub = Theme.Label("Runs your own copy of the title. No game files are included.", Theme.Small, Theme.Dim);
+            Label sub = Theme.Label("Experimental compatibility runtime · graphics performance lab", Theme.Small, Theme.Dim);
             sub.Location = new Point(x + 2, 56);
             int y = 88;
             gameBox = PathRow("Game folder", x, y, w, PickGame);
