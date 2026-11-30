@@ -51,7 +51,7 @@ To run the runtime with the Fixik preset:
 
 The script uses experimental settings; modify or disable individual `VICTORY_*` environment switches via `-More` when troubleshooting. Do not run as administrator unless a specific documented requirement demands it.
 
-## Verification
+## Configuration migration\n\nThe runtime accepts the new `FIXIK_CONFIG`, `FIXIK_GAME_DIR`, `FIXIK_CACHE_DIR`, `FIXIK_DATA_DIR`, and `FIXIK_TEST_TITLES` variables. Old `VICTORY_*` path variables still work as fallbacks. Existing `%LOCALAPPDATA%\\victory\\cache` and `data` folders are reused if the corresponding Fixik folders do not exist; no cache is forcibly deleted.\n\n## Verification
 
 GitHub Actions runs on Windows and checks:
 - Clippy for workspace targets.
