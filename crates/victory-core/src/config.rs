@@ -46,7 +46,7 @@ struct FilePaths {
 impl Config {
     /// Loads configuration from the environment and the config file.
     pub fn load() -> Result<Self> {
-        let explicit = explicit_config_path(|k| env_compat(k, std::env::var_os));
+        let explicit = explicit_config_path(|k| env_compat(k, |name| std::env::var_os(name)));
         let path = explicit.clone().unwrap_or_else(|| {
             if Path::new("fixik.toml").is_file() { PathBuf::from("fixik.toml") }
             else { PathBuf::from("victory.toml") }
