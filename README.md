@@ -14,7 +14,7 @@ Fixik is an independent fork and development project focused on compatibility, f
 
 ## Current status
 
-Fixik is experimental and not a finished consumer release. The source currently contains the upstream runtime and a Fixik-branded Windows launcher. The code is being audited and modified. No performance gains are claimed for Fixik until measured on a reproducible test and hardware.
+Fixik is experimental and not a finished consumer release. The source now builds a Fixik-named runtime and launcher. Internal crate namespaces and tuning switches retain their inherited names while compatibility aliases and migrations are tested. The code is being audited and modified. No performance gains are claimed for Fixik until measured on a reproducible test and hardware.
 
 ## Build on Windows
 
