@@ -1475,6 +1475,7 @@ namespace Fixik
                 }
             }
             Text = "Fixik";
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -1706,6 +1707,7 @@ namespace Fixik
                 string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Fixik.lnk");
                 IShellLinkW link = (IShellLinkW)new ShellLinkObject();
                 link.SetPath(Application.ExecutablePath);
+                link.SetIconLocation(Application.ExecutablePath, 0);
                 link.SetWorkingDirectory(here);
                 link.SetDescription("Fixik Launcher");
                 ((System.Runtime.InteropServices.ComTypes.IPersistFile)link).Save(path, false);
