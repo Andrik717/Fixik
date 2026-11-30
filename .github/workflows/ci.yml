@@ -28,5 +28,7 @@ jobs:
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Clippy all features
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - name: Build Fixik launcher
+        run: .\\scripts\\build-launcher.ps1
       - name: Tests
         run: cargo test --workspace --locked
